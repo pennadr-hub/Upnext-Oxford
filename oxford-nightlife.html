@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpNext Oxford — Skip the Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --accent: #ff3c5a;
+    --accent2: #ff8c42;
+    --gold: #ffd166;
+    --green: #06d6a0;
+    --text: #f0f0f5;
+    --muted: #6b6b82;
+    --border: #2a2a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a0a1f 50%, #0f0a1a 100%);
+    padding: 0 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0; right: 0;
+    height: 120px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+  }
+
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .glow-orb.red { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; }
+  .glow-orb.purple { width: 300px; height: 300px; background: #7b2ff7; bottom: 0; left: -50px; }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-badge {
+    background: var(--accent);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .hero-content {
+    text-align: center;
+    padding: 60px 0 40px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 300;
+    max-width: 440px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* MAIN CONTENT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  /* BAR CARDS */
+  .bars-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .bar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: start;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .bar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .bar-card:hover::before { opacity: 1; }
+
+  .bar-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .bar-address {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .bar-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .wait-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .wait-low { background: rgba(6,214,160,0.15); color: var(--green); border: 1px solid rgba(6,214,160,0.3); }
+  .wait-med { background: rgba(255,209,102,0.15); color: var(--gold); border: 1px solid rgba(255,209,102,0.3); }
+  .wait-high { background: rgba(255,60,90,0.15); color: var(--accent); border: 1px solid rgba(255,60,90,0.3); }
+
+  .crowd-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .crowd-label { font-size: 12px; color: var(--muted); }
+  .crowd-bars {
+    display: flex;
+    gap: 3px;
+  }
+  .crowd-bar {
+    width: 6px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .crowd-bar.active-low { background: var(--green); }
+  .crowd-bar.active-med { background: var(--gold); }
+  .crowd-bar.active-high { background: var(--accent); }
+
+  .bar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+    min-width: 180px;
+  }
+
+  .pass-price {
+    text-align: right;
+  }
+  .price-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .price-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .price-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #c0284a);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255,60,90,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(255,60,90,0.45);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .btn-secondary:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .report-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .report-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* COVER SECTION */
+  .section { padding: 60px 0; }
+  .section + .section { border-top: 1px solid var(--border); }
+
+  /* FAST PASS INFO */
+  .fastpass-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .fp-feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .fp-icon {
+    font-size: 36px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .fp-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .fp-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--border);
+    border: none;
+    color: var(--text);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .modal-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .pass-options {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .pass-option {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .pass-option:hover, .pass-option.selected {
+    border-color: var(--accent);
+    background: rgba(255,60,90,0.08);
+  }
+  .pass-option-name { font-weight: 600; font-size: 15px; }
+  .pass-option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pass-option-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  .checkout-total {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .checkout-label { font-size: 14px; color: var(--muted); }
+  .checkout-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+  }
+
+  /* REPORT MODAL */
+  .report-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .report-option {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .report-option:hover, .report-option.selected {
+    border-color: var(--green);
+    background: rgba(6,214,160,0.08);
+    color: var(--green);
+  }
+  .report-option-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+  .report-option-label { font-size: 13px; font-weight: 500; }
+
+  /* SUCCESS */
+  .success-screen {
+    text-align: center;
+    padding: 20px 0;
+    display: none;
+  }
+  .success-icon { font-size: 56px; margin-bottom: 16px; }
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .success-sub { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+
+  .qr-placeholder {
+    width: 140px; height: 140px;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    background: rgba(255,209,102,0.05);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  footer strong { color: var(--text); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green);
+    color: #0a0a0f;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 9999;
+    transition: transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .bar-card { grid-template-columns: 1fr; }
+    .bar-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+    .pass-price { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="glow-orb red"></div>
+  <div class="glow-orb purple"></div>
+  <div class="container">
+    <nav>
+      <div class="logo">Up<span>Next</span> Oxford</div>
+      <div class="nav-badge">🎓 Miami University</div>
+    </nav>
+    <div class="hero-content">
+      <div class="hero-eyebrow">📍 Oxford, Ohio — Live Now</div>
+      <h1>Skip The<br><em>Line.</em></h1>
+      <p class="hero-sub">Real-time wait times for every bar on Uptown Oxford. Buy a Fast Pass and walk right in.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num" id="activeVenues">9</span>
+          <span class="stat-label">Venues Tracked</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="passesSold">143</span>
+          <span class="stat-label">Passes Sold Tonight</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">2:30<span style="font-size:20px">AM</span></span>
+          <span class="stat-label">Last Call</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- WAIT TIMES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Tonight's Wait Times</div>
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+    </div>
+
+    <div class="bars-grid" id="barsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">How Fast Passes Work</div>
+    </div>
+    <div class="fastpass-grid">
+      <div class="fp-feature">
+        <span class="fp-icon">📲</span>
+        <div class="fp-title">Buy In Seconds</div>
+        <p class="fp-desc">Pick your bar, pick your pass tier, pay with Apple Pay, Google Pay, or card. Takes 30 seconds.</p>
+      </div>
+      <div class="fp-feature">
+        <span class="fp-icon">🎟️</span>
+        <div class="fp-title">Get Your QR Code</div>
+        <p class="fp-desc">Receive a unique QR code instantly via text & email. Screenshot it — works offline.</p>
+      </div>
+      <div class="fp-feature">
+        <span class="fp-icon">🚪</span>
+        <div class="fp-title">Walk Right In</div>
+        <p class="fp-desc">Show the bouncer your QR code. You skip the entire line — straight to the door.</p>
+      </div>
+      <div class="fp-feature">
+        <span class="fp-icon">💸</span>
+        <div class="fp-title">Bars Get Paid Too</div>
+        <p class="fp-desc">Partner bars receive 60% of every Fast Pass sold for their venue. More revenue, better service.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>UpNext Oxford</strong> · Real-time bar wait tracking for Miami University<br>
+  Fast Pass pricing adjusts dynamically based on wait times and demand.<br>
+  <span style="color: #3a3a4a; margin-top: 8px; display: block;">Partner bars receive 60% of Fast Pass revenue · Platform fee 40% · All prices include cover</span>
+</footer>
+
+<!-- FAST PASS MODAL -->
+<div class="modal-overlay" id="passModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('passModal')">✕</button>
+    <div id="passFormContent">
+      <div class="modal-title" id="modalBarName">Brick Street</div>
+      <div class="modal-sub">Select your Fast Pass — skip the line tonight</div>
+
+      <div class="pass-options" id="passOptions">
+        <div class="pass-option selected" data-price="12" onclick="selectPass(this, 12, 'Standard Fast Pass')">
+          <div>
+            <div class="pass-option-name">Standard Fast Pass</div>
+            <div class="pass-option-desc">Skip the line once, any time tonight</div>
+          </div>
+          <div class="pass-option-price">$12</div>
+        </div>
+        <div class="pass-option" data-price="22" onclick="selectPass(this, 22, 'All-Night VIP')">
+          <div>
+            <div class="pass-option-name">All-Night VIP</div>
+            <div class="pass-option-desc">Re-entry all night + priority service</div>
+          </div>
+          <div class="pass-option-price">$22</div>
+        </div>
+        <div class="pass-option" data-price="45" onclick="selectPass(this, 45, 'Group Pass (up to 4)')">
+          <div>
+            <div class="pass-option-name">Group Pass <span style="color:var(--accent);font-size:12px">(up to 4)</span></div>
+            <div class="pass-option-desc">Bring your whole crew in together</div>
+          </div>
+          <div class="pass-option-price">$45</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number (for your QR code)</label>
+        <input type="tel" class="form-input" placeholder="+1 (513) 000-0000" id="phoneInput">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="you@miamioh.edu" id="emailInput">
+      </div>
+
+      <div class="checkout-total">
+        <div class="checkout-label">Total Due Tonight</div>
+        <div class="checkout-amount" id="checkoutAmount">$12</div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:16px" onclick="completePurchase()">
+        ⚡ Buy Fast Pass Now
+      </button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">Secure checkout · Instant QR delivery · No refunds after scan</p>
+    </div>
+
+    <!-- Success State -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">You're In!</div>
+      <p class="success-sub">Your Fast Pass for <strong id="successBar" style="color:var(--text)">Brick Street</strong> is confirmed. Show this QR to the bouncer.</p>
+      <div class="qr-placeholder">📲</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:20px;">QR code also sent to your phone & email</p>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="closeModal('passModal')">Done — See You Tonight 🍻</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT WAIT TIME MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reportModal')">✕</button>
+    <div class="modal-title">Report Wait Time</div>
+    <div class="modal-sub" id="reportBarName">at Brick Street</div>
+
+    <div class="report-options" id="reportOptions">
+      <div class="report-option" onclick="selectReport(this, 0, 'No wait')">
+        <span class="report-option-icon">🟢</span>
+        <div class="report-option-label">No wait</div>
+      </div>
+      <div class="report-option" onclick="selectReport(this, 10, '~10 min')">
+        <span class="report-option-icon">🟡</span>
+        <div class="report-option-label">~10 min</div>
+      </div>
+      <div class="report-option" onclick="selectReport(this, 20, '~20 min')">
+        <span class="report-option-icon">🟠</span>
+        <div class="report-option-label">~20 min</div>
+      </div>
+      <div class="report-option" onclick="selectReport(this, 45, '45+ min')">
+        <span class="report-option-icon">🔴</span>
+        <div class="report-option-label">45+ min</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center" id="submitReportBtn" onclick="submitReport()">Submit Report</button>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">Reports from the crowd help everyone plan their night</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const bars = [
+  {
+    id: 'brick-street',
+    name: 'Brick Street',
+    address: '36 E High St',
+    wait: 35,
+    crowd: 5,
+    passBase: 15,
+    open: true,
+  },
+  {
+    id: 'pachinkos',
+    name: "Pachinko's / Woody's One Up",
+    address: '11 S Main St',
+    wait: 20,
+    crowd: 4,
+    passBase: 12,
+    open: true,
+  },
+  {
+    id: 'skippers',
+    name: "Skipper's Pub & Top Deck",
+    address: '121 E High St',
+    wait: 10,
+    crowd: 3,
+    passBase: 10,
+    open: true,
+  },
+  {
+    id: 'opub',
+    name: 'O Pub',
+    address: '10 W Park Pl',
+    wait: 5,
+    crowd: 2,
+    passBase: 8,
+    open: true,
+  },
+  {
+    id: 'bar1868',
+    name: 'Bar 1868',
+    address: '13 W High St',
+    wait: 15,
+    crowd: 3,
+    passBase: 10,
+    open: true,
+  },
+  {
+    id: 'gaslight',
+    name: 'Gaslight Brewhouse',
+    address: '325 S College Ave',
+    wait: 0,
+    crowd: 1,
+    passBase: 8,
+    open: true,
+  },
+  {
+    id: 'pickle',
+    name: 'The Pickle & Pig',
+    address: '77 S Main St',
+    wait: 0,
+    crowd: 1,
+    passBase: 0,
+    open: false,
+  },
+  {
+    id: 'woods',
+    name: "The Wood's",
+    address: '17 N Poplar St',
+    wait: 25,
+    crowd: 4,
+    passBase: 12,
+    open: true,
+  },
+  {
+    id: 'cjs',
+    name: "CJ's",
+    address: '25 E High St',
+    wait: 10,
+    crowd: 3,
+    passBase: 10,
+    open: true,
+  },
+];
+
+let currentBar = null;
+let selectedPrice = 12;
+let selectedPassName = 'Standard Fast Pass';
+let selectedReportWait = null;
+
+function getWaitClass(wait) {
+  if (wait === 0) return 'wait-low';
+  if (wait <= 15) return 'wait-low';
+  if (wait <= 30) return 'wait-med';
+  return 'wait-high';
+}
+
+function getWaitLabel(wait) {
+  if (wait === 0) return '🟢 No wait';
+  if (wait <= 15) return `🟡 ~${wait} min`;
+  if (wait <= 30) return `🟠 ~${wait} min`;
+  return `🔴 ${wait}+ min`;
+}
+
+function getCrowdBars(crowd) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    let cls = '';
+    if (i <= crowd) {
+      if (crowd <= 2) cls = 'active-low';
+      else if (crowd <= 3) cls = 'active-med';
+      else cls = 'active-high';
+    }
+    html += `<div class="crowd-bar ${cls}"></div>`;
+  }
+  return html;
+}
+
+function getDynamicPrice(bar, tier) {
+  // Dynamic pricing: higher wait = higher price
+  const multiplier = bar.wait > 30 ? 1.5 : bar.wait > 15 ? 1.2 : 1.0;
+  const prices = {
+    standard: Math.round(bar.passBase * multiplier),
+    vip: Math.round(bar.passBase * multiplier * 1.8),
+    group: Math.round(bar.passBase * multiplier * 3.5),
+  };
+  if (tier === 'standard') return prices.standard;
+  if (tier === 'vip') return prices.vip;
+  return prices.group;
+}
+
+function renderBars() {
+  const grid = document.getElementById('barsGrid');
+  grid.innerHTML = bars.map(bar => {
+    const stdPrice = getDynamicPrice(bar, 'standard');
+    const waitClass = getWaitClass(bar.wait);
+    const waitLabel = getWaitLabel(bar.wait);
+
+    return `
+    <div class="bar-card">
+      <div>
+        <div class="bar-name">${bar.name}</div>
+        <div class="bar-address">📍 ${bar.address} · Oxford, OH</div>
+        <div class="bar-meta">
+          <div class="wait-chip ${waitClass}">${waitLabel}</div>
+          <div class="crowd-meter">
+            <span class="crowd-label">Crowd</span>
+            <div class="crowd-bars">${getCrowdBars(bar.crowd)}</div>
+          </div>
+          ${bar.open
+            ? `<button class="report-btn" onclick="openReportModal('${bar.id}')">📊 Report wait</button>`
+            : `<span style="font-size:12px;color:var(--muted);">Closed now</span>`
+          }
+        </div>
+      </div>
+      <div class="bar-actions">
+        ${bar.open && bar.passBase > 0 ? `
+          <div class="pass-price">
+            <div class="price-label">Fast Pass from</div>
+            <div class="price-value">$${stdPrice}</div>
+            <div class="price-sub">skip the line</div>
+          </div>
+          <button class="btn btn-primary" onclick="openPassModal('${bar.id}')">⚡ Buy Pass</button>
+        ` : bar.open ? `
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--green);font-weight:600">Walk right in!</div>
+            <div style="font-size:12px;color:var(--muted);">No pass needed</div>
+          </div>
+        ` : `
+          <div style="text-align:right;">
+            <div style="font-size:13px;color:var(--muted);">Opens later</div>
+          </div>
+        `}
+      </div>
+    </div>
+    `;
+  }).join('');
+}
+
+function openPassModal(barId) {
+  currentBar = bars.find(b => b.id === barId);
+  document.getElementById('modalBarName').textContent = currentBar.name;
+  document.getElementById('successBar').textContent = currentBar.name;
+
+  // Reset
+  document.getElementById('passFormContent').style.display = 'block';
+  document.getElementById('successScreen').style.display = 'none';
+
+  const std = getDynamicPrice(currentBar, 'standard');
+  const vip = getDynamicPrice(currentBar, 'vip');
+  const grp = getDynamicPrice(currentBar, 'group');
+
+  selectedPrice = std;
+  selectedPassName = 'Standard Fast Pass';
+
+  document.getElementById('passOptions').innerHTML = `
+    <div class="pass-option selected" data-price="${std}" onclick="selectPass(this, ${std}, 'Standard Fast Pass')">
+      <div>
+        <div class="pass-option-name">Standard Fast Pass</div>
+        <div class="pass-option-desc">Skip the line once, any time tonight</div>
+      </div>
+      <div class="pass-option-price">$${std}</div>
+    </div>
+    <div class="pass-option" data-price="${vip}" onclick="selectPass(this, ${vip}, 'All-Night VIP')">
+      <div>
+        <div class="pass-option-name">All-Night VIP</div>
+        <div class="pass-option-desc">Re-entry all night + priority service</div>
+      </div>
+      <div class="pass-option-price">$${vip}</div>
+    </div>
+    <div class="pass-option" data-price="${grp}" onclick="selectPass(this, ${grp}, 'Group Pass (up to 4)')">
+      <div>
+        <div class="pass-option-name">Group Pass <span style="color:var(--accent);font-size:12px">(up to 4)</span></div>
+        <div class="pass-option-desc">Bring your whole crew in together</div>
+      </div>
+      <div class="pass-option-price">$${grp}</div>
+    </div>
+  `;
+
+  document.getElementById('checkoutAmount').textContent = `$${std}`;
+  document.getElementById('passModal').classList.add('open');
+}
+
+function selectPass(el, price, name) {
+  document.querySelectorAll('.pass-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPrice = price;
+  selectedPassName = name;
+  document.getElementById('checkoutAmount').textContent = `$${price}`;
+}
+
+function completePurchase() {
+  const phone = document.getElementById('phoneInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  if (!phone && !email) {
+    showToast('Please enter your phone or email for your QR code');
+    return;
+  }
+  document.getElementById('passFormContent').style.display = 'none';
+  document.getElementById('successScreen').style.display = 'block';
+  // Increment counter
+  const el = document.getElementById('passesSold');
+  el.textContent = parseInt(el.textContent) + 1;
+}
+
+function openReportModal(barId) {
+  currentBar = bars.find(b => b.id === barId);
+  document.getElementById('reportBarName').textContent = `at ${currentBar.name}`;
+  document.querySelectorAll('.report-option').forEach(o => o.classList.remove('selected'));
+  selectedReportWait = null;
+  document.getElementById('reportModal').classList.add('open');
+}
+
+function selectReport(el, wait, label) {
+  document.querySelectorAll('.report-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedReportWait = wait;
+}
+
+function submitReport() {
+  if (selectedReportWait === null) {
+    showToast('Please select a wait time');
+    return;
+  }
+  // Update bar data
+  currentBar.wait = selectedReportWait;
+  if (selectedReportWait === 0) currentBar.crowd = Math.max(1, currentBar.crowd - 1);
+  if (selectedReportWait >= 30) currentBar.crowd = Math.min(5, currentBar.crowd + 1);
+  renderBars();
+  closeModal('reportModal');
+  showToast('✅ Wait time updated — thanks!');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// Simulate live updates
+function simulateUpdate() {
+  bars.forEach(bar => {
+    if (!bar.open || bar.wait === 0) return;
+    const delta = Math.floor(Math.random() * 11) - 5;
+    bar.wait = Math.max(0, Math.min(60, bar.wait + delta));
+    if (bar.wait > 30) bar.crowd = Math.min(5, bar.crowd + 1);
+    if (bar.wait < 10) bar.crowd = Math.max(1, bar.crowd - 1);
+  });
+  renderBars();
+}
+
+renderBars();
+setInterval(simulateUpdate, 45000);
+</script>
+</body>
+</html>
